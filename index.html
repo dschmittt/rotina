@@ -114,9 +114,9 @@ const days=[
  {n:'Sexta',s:'Sex',note:'Fisio às 18h',b:[...base(AC,false),T('18:00',60,'Fisioterapia','','fixo'),T('19:30',180,'Namorada','','fixo')]},
  {n:'Sábado',s:'Sáb',note:'Manhã leve',b:[
    T('8:00',25,'Freela do Guedes','','fixo'),T('8:30',30,'Inglês','30 min','ingles'),
-   T('9:15',60,'MBA','','mba'),T('11:00',40,'Piscina leve','Opcional','treino'),T('12:00',600,'Livre','','fixo')]},
+   T('9:15',60,'MBA','','mba'),T('11:00',40,'Piscina leve','Opcional','treino'),T('12:00',120,'Livre','','fixo'),T('14:00',240,'Cursos','Cursos de IA com certificado','cursos'),T('18:00',360,'Livre','','fixo')]},
  {n:'Domingo',s:'Dom',note:'Descanso',b:[
-   T('9:00',30,'Freela do Guedes','Se tiver vídeo','fixo'),T('10:00',30,'Inglês','Leve','ingles'),T('11:00',600,'Livre','','fixo')]}
+   T('9:00',30,'Freela do Guedes','Se tiver vídeo','fixo'),T('10:00',30,'Inglês','Leve','ingles'),T('11:00',240,'Cursos','Cursos de IA com certificado','cursos'),T('15:00',540,'Livre','','fixo')]}
 ];
 const KEY='rotina-v1';let st={};
 try{st=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('rotina-brava-v1')||'{}')}catch(e){st={}}
@@ -136,7 +136,7 @@ function renderDay(){
   $('dname').textContent=d.n;$('dnote').textContent=d.note;
   list.innerHTML=d.b.map((b,j)=>{
     const s=toMin(b.t),e=s+b.dur,k=sel+'-'+j,done=!!st[k],live=sel===ti&&m>=s&&m<e,can=b.tag!=='fixo';
-    return `<li class="blk ${b.tag==='fixo'?'fixo':''}${live?' live':''}${done?' done':''}"><div class="t">${b.t}<span>até ${fmt(e)}</span></div><div><h3>${b.tag==='ingles'?`<a href="ingles/" style="color:inherit">${b.title} →</a>`:b.title}</h3><p>${b.desc}</p></div><button class="chk${can?'':' off'}" data-k="${k}" aria-label="Marcar ${b.title}" aria-pressed="${done}" ${can?'':'tabindex="-1"'}>${done?'✓':''}</button></li>`;
+    return `<li class="blk ${b.tag==='fixo'?'fixo':''}${live?' live':''}${done?' done':''}"><div class="t">${b.t}<span>até ${fmt(e)}</span></div><div><h3>${b.tag==='ingles'||b.tag==='cursos'?`<a href="${b.tag}/" style="color:inherit">${b.title} →</a>`:b.title}</h3><p>${b.desc}</p></div><button class="chk${can?'':' off'}" data-k="${k}" aria-label="Marcar ${b.title}" aria-pressed="${done}" ${can?'':'tabindex="-1"'}>${done?'✓':''}</button></li>`;
   }).join('');
   const lv=list.querySelector('.live');if(lv&&!scrolled){scrolled=true;lv.scrollIntoView({block:'center',behavior:'smooth'})}
 }

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cursos">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Cursos</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#17110d);--ink:light-dark(#2b1a10,#fbefe6);--sun:#ff6b1a;
+--card:light-dark(#fff,#221913);--line:light-dark(#f3e4d8,#3a2a1f);--mute:light-dark(#8a7464,#b8a393);--soft:light-dark(#fff0e4,#2e1f15)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-weight:800;font-size:30px;margin:0;letter-spacing:-.01em}
+.mute{color:var(--mute);font-size:14px}
+.hero{background:linear-gradient(135deg,#ff8a3d,#ff6b1a);color:#fff;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 12px 30px -14px rgba(255,107,26,.7)}
+.hero .lbl{font-size:13px;font-weight:700;opacity:.85}
+.hero .now{font-weight:800;font-size:clamp(24px,6vw,32px);line-height:1.15;margin:4px 0}
+.hero .sub{font-size:14px;opacity:.9}
+.hero a.go{display:inline-flex;align-items:center;min-height:46px;margin-top:12px;background:#fff;color:var(--sun);border-radius:12px;padding:0 16px;font-weight:800;text-decoration:none}
+.prog{height:6px;border-radius:99px;background:rgba(255,255,255,.3);margin-top:14px;overflow:hidden}.prog i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .4s}
+h2{font-weight:800;font-size:20px;margin:26px 0 10px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.day h3{margin:0 0 6px;font-size:16px;font-weight:800;display:flex;justify-content:space-between;gap:8px}
+.day h3 span{color:var(--mute);font-weight:600;font-size:13px}
+.day.past{opacity:.6}.day.today{border-color:var(--sun);background:var(--soft)}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;color:#fff;font:800 20px Nunito,sans-serif}
+.it.done .chk{background:var(--sun);border-color:var(--sun)}
+.it.done b{text-decoration:line-through;opacity:.6}
+.it b{display:block;font-size:16px}
+.it a{color:var(--sun);font-size:14px;font-weight:700}
+.it small{color:var(--mute);font-size:13px}
+.chk:focus-visible,a:focus-visible{outline:3px solid #ffb46b;outline-offset:2px}
+.back{display:inline-block;margin-top:16px;font-weight:700;color:var(--sun)}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Cursos</h1>
+  <p class="mute">4 cursos com certificado em 2 fins de semana</p>
+  <section class="hero">
+    <div class="lbl" id="lbl">Próximo passo</div>
+    <div class="now" id="now"></div>
+    <div class="sub" id="sub"></div>
+    <a class="go" id="go" href="#" target="_blank" rel="noopener">Abrir curso</a>
+    <div class="prog"><i id="bar"></i></div>
+  </section>
+  <h2>Plano</h2>
+  <div id="plan"></div>
+  <a class="back" href="../">← Voltar para a rotina</a>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const L={
+ g:'https://www.skills.google/course_templates/536?locale=pt_BR',
+ cc:'https://anthropic.skilljar.com/',
+ cca:'https://anthropic.skilljar.com/claude-code-in-action',
+ aeo:'https://academy.hubspot.com/courses/implementing-aeo-with-hubspot-certification-en',
+ bra:'https://www.ev.org.br/cursos/fluencia'};
+const PLAN=[
+ {d:'2026-12-06',n:'Sábado, 6/12',h:'14h às 18h',it:[
+  ['g','Introdução à IA generativa · Google','45 min · em português · badge',L.g],
+  ['cc1','Claude Code 101 · Anthropic','Procure "Claude Code 101" no catálogo · em inglês',L.cc],
+  ['cca1','Claude Code in Action · primeira metade','Comece hoje, termine amanhã',L.cca]]},
+ {d:'2026-12-07',n:'Domingo, 7/12',h:'11h às 15h',it:[
+  ['cca2','Claude Code in Action · terminar e fazer o quiz','Certificado de conclusão',L.cca],
+  ['aeo1','AEO com HubSpot · lições 1 a 3','Crie a conta grátis na HubSpot Academy',L.aeo]]},
+ {d:'2026-12-13',n:'Sábado, 13/12',h:'14h às 18h',it:[
+  ['aeo2','AEO com HubSpot · lições 4 a 7 e prova','Certificado para o LinkedIn',L.aeo],
+  ['bra1','FluêncIA · Fundação Bradesco · metade dos módulos','4h no total · português do Brasil',L.bra]]},
+ {d:'2026-12-14',n:'Domingo, 14/12',h:'11h às 14h',it:[
+  ['bra2','FluêncIA · terminar e avaliação final','Precisa de 70% ou mais',L.bra],
+  ['li','Colocar os certificados no LinkedIn','Me mande a lista que eu escrevo o post com você','https://www.linkedin.com/']]}
+];
+const KEY='cursos-v1';let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+function today(){const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())}
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function render(){
+  const td=today(),all=PLAN.flatMap(p=>p.it.map(i=>({i,p}))),done=all.filter(x=>S[x.i[0]]).length;
+  $('plan').innerHTML=PLAN.map(p=>{
+    const cls=p.d===td?' today':(p.d<td&&p.it.every(i=>S[i[0]])?' past':'');
+    return `<div class="day${cls}"><h3>${p.n}${p.d===td?' · hoje':''}<span>${p.h}</span></h3>${p.it.map(i=>`<div class="it${S[i[0]]?' done':''}"><button class="chk" data-k="${i[0]}" aria-pressed="${!!S[i[0]]}" aria-label="Marcar ${esc(i[1])}">${S[i[0]]?'✓':''}</button><div><b>${esc(i[1])}</b><small>${esc(i[2])}</small><br><a href="${i[3]}" target="_blank" rel="noopener">Abrir</a></div></div>`).join('')}</div>`;
+  }).join('');
+  const nx=all.find(x=>!S[x.i[0]]);
+  $('bar').style.width=Math.round(done/all.length*100)+'%';
+  if(nx){$('lbl').textContent='Próximo passo · '+nx.p.n;$('now').textContent=nx.i[1];$('sub').textContent=done+' de '+all.length+' etapas feitas';$('go').href=nx.i[3];$('go').hidden=false}
+  else{$('lbl').textContent='Tudo concluído';$('now').textContent='4 certificados conquistados';$('sub').textContent='Hora de postar no LinkedIn';$('go').hidden=true}
+}
+$('plan').addEventListener('click',e=>{const b=e.target.closest('.chk');if(!b)return;const k=b.dataset.k;if(S[k])delete S[k];else S[k]=1;save();render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
