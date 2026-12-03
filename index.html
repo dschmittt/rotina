@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Rotina">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Rotina</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf6,#17110d);--ink:light-dark(#2b1a10,#fbefe6);--sun:#ff6b1a;
+--card:light-dark(#ffffff,#221913);--line:light-dark(#f3e4d8,#3a2a1f);--mute:light-dark(#8a7464,#b8a393);--soft:light-dark(#fff0e4,#2e1f15)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{padding:24px max(5vw,16px) 4px}
+.hi{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#greet{font-weight:800;font-size:clamp(26px,5vw,36px);letter-spacing:-.01em}
+#date{color:var(--mute);font-weight:600;text-transform:capitalize}
+.nowcard{background:linear-gradient(135deg,#ff8a3d,#ff6b1a);color:#fff;border-radius:22px;padding:22px 22px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;box-shadow:0 12px 30px -14px rgba(255,107,26,.7)}
+.nc-l,.nc-r{display:flex;flex-direction:column;gap:2px}.nc-r{text-align:right;align-items:flex-end}
+.lbl{font-size:13px;font-weight:600;opacity:.85}
+#nowtxt,#clock{font-weight:800;font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-.01em}
+.ns{font-size:14px;opacity:.9}
+.prog{grid-column:1/-1;height:6px;border-radius:99px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .4s}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px max(5vw,16px);max-width:1100px;margin:0 auto;scrollbar-width:none}
+.tab{flex:none;min-height:52px;min-width:64px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:800 15px Nunito,sans-serif;cursor:pointer;padding:6px 14px}
+.tab small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--sun);border-color:var(--sun);color:#fff}
+.tab[aria-selected=true] small{color:#ffe6d6}
+main{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+h2{font-weight:800;font-size:26px;margin:0;letter-spacing:-.01em}
+.note{color:var(--mute);font-size:14px}
+ol{list-style:none;margin:0;padding:0}
+li.blk{display:grid;grid-template-columns:70px minmax(0,1fr) 48px;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+li.blk .t{font-weight:800;font-size:20px;line-height:1;white-space:nowrap;color:var(--sun)}
+li.blk .t span{display:block;font-weight:600;font-size:12px;color:var(--mute);margin-top:4px}
+li.blk h3{margin:0;font-size:17px;font-weight:800}
+li.blk p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+li.blk p:empty{display:none}
+li.fixo{background:transparent;border-color:transparent}li.fixo h3{font-weight:600}li.fixo .t{color:var(--mute)}
+li.live{border-color:var(--sun);background:var(--soft)}
+li.live .t::after{content:"agora";display:block;font-weight:800;font-size:11px;color:#fff;background:var(--sun);border-radius:6px;padding:2px 6px;margin-top:6px;width:max-content}
+li.done h3{text-decoration:line-through;opacity:.6}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer;color:#fff;font-size:20px;font-weight:800}
+li.done .chk{background:var(--sun);border-color:var(--sun)}
+.chk.off{visibility:hidden}
+aside .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;position:sticky;top:16px}
+aside h2{color:var(--sun);font-size:22px}
+.rules{margin:16px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.rules li{padding:8px 0;border-top:1px solid var(--line)}
+.reset{margin-top:16px;min-height:44px;width:100%;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);font:700 14px Nunito,sans-serif;cursor:pointer}
+.tab:focus-visible,.chk:focus-visible,.reset:focus-visible{outline:3px solid #ffb46b;outline-offset:2px}
+@media(max-width:520px){li.blk{grid-template-columns:58px minmax(0,1fr) 44px;gap:10px;padding:12px}li.blk .t{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="hi"><span id="greet">Bom dia, Eduardo</span><span id="date"></span></div>
+  <div class="nowcard">
+    <div class="nc-l"><span class="lbl">Agora</span><b id="nowtxt">...</b><span id="nowsub" class="ns"></span></div>
+    <div class="nc-r"><b id="clock">--:--</b><span id="nexttxt" class="ns"></span></div>
+    <div class="prog"><i id="progbar"></i></div>
+  </div>
+</div></header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Dias da semana"></nav>
+<main>
+  <section>
+    <div class="dayhead"><h2 id="dname">Segunda</h2><span class="note" id="dnote"></span></div>
+    <ol id="list"></ol>
+  </section>
+  <aside><div class="box">
+    <h2>Lembretes</h2>
+    <ul class="rules">
+      <li>Dormir até 0h.</li>
+      <li>Freela atrasou: MBA vai para o dia seguinte ou sábado.</li>
+      <li>Dia ruim: corte o treino, mantenha o inglês.</li>
+    </ul>
+    <button class="reset" id="reset">Desmarcar tudo</button>
+  </div></aside>
+</main>
+<script>
+{
+const T=(t,dur,title,desc,tag)=>({t,dur,title,desc,tag});
+const AC=['Academia','Musculação, 45 a 60 min'],PI=['Piscina','30 a 40 min nadando'];
+const base=(tr,mba)=>[
+  T('6:30',10,'Acordar','','fixo'),
+  T('6:40',65,tr[0],tr[1],'treino'),
+  T('7:45',30,'Banho e café','','fixo'),
+  T('8:15',30,'Inglês','30 min','ingles'),
+  T('8:45',25,'Freela do Guedes','25 min','fixo'),
+  mba?T('9:10',45,'MBA','Uma aula ou um módulo','mba'):T('9:10',50,'Livre','','fixo'),
+  T('10:00',510,'Trabalho','Até ~18h30','fixo')];
+const days=[
+ {n:'Segunda',s:'Seg',note:'Noite: jogo',b:[...base(AC,true),T('18:30',150,'Jogar','','fixo')]},
+ {n:'Terça',s:'Ter',note:'Noite: namorada',b:[...base(PI,true),T('19:00',180,'Namorada','','fixo')]},
+ {n:'Quarta',s:'Qua',note:'Psicóloga às 9h',b:[
+   T('6:30',10,'Acordar','','fixo'),T('6:40',65,AC[0],AC[1],'treino'),T('7:45',25,'Banho e café','','fixo'),
+   T('8:10',25,'Freela do Guedes','25 min','fixo'),T('8:35',25,'Inglês','25 min','ingles'),
+   T('9:00',45,'Psicóloga','','fixo'),T('10:00',510,'Trabalho','Até ~18h30','fixo'),T('18:30',150,'Jogar','','fixo')]},
+ {n:'Quinta',s:'Qui',note:'Treino de manhã',b:base(AC,true)},
+ {n:'Sexta',s:'Sex',note:'Fisio às 18h',b:[...base(AC,false),T('18:00',60,'Fisioterapia','','fixo'),T('19:30',180,'Namorada','','fixo')]},
+ {n:'Sábado',s:'Sáb',note:'Manhã leve',b:[
+   T('8:00',25,'Freela do Guedes','','fixo'),T('8:30',30,'Inglês','30 min','ingles'),
+   T('9:15',60,'MBA','','mba'),T('11:00',40,'Piscina leve','Opcional','treino'),T('12:00',600,'Livre','','fixo')]},
+ {n:'Domingo',s:'Dom',note:'Descanso',b:[
+   T('9:00',30,'Freela do Guedes','Se tiver vídeo','fixo'),T('10:00',30,'Inglês','Leve','ingles'),T('11:00',600,'Livre','','fixo')]}
+];
+const KEY='rotina-v1';let st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('rotina-brava-v1')||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const toMin=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const fmt=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const todayIdx=()=>(new Date().getDay()+6)%7;let sel=todayIdx();
+const tabs=document.getElementById('tabs'),list=document.getElementById('list');
+const $=id=>document.getElementById(id);
+function renderTabs(){
+  const ti=todayIdx();
+  tabs.innerHTML=days.map((d,i)=>`<button class="tab" role="tab" id="tab${i}" aria-selected="${i===sel}" data-i="${i}">${d.s}<small>${i===ti?'hoje':'&nbsp;'}</small></button>`).join('');
+}
+let scrolled=false;
+function renderDay(){
+  const d=days[sel],n=new Date(),m=n.getHours()*60+n.getMinutes(),ti=todayIdx();
+  $('dname').textContent=d.n;$('dnote').textContent=d.note;
+  list.innerHTML=d.b.map((b,j)=>{
+    const s=toMin(b.t),e=s+b.dur,k=sel+'-'+j,done=!!st[k],live=sel===ti&&m>=s&&m<e,can=b.tag!=='fixo';
+    return `<li class="blk ${b.tag==='fixo'?'fixo':''}${live?' live':''}${done?' done':''}"><div class="t">${b.t}<span>até ${fmt(e)}</span></div><div><h3>${b.title}</h3><p>${b.desc}</p></div><button class="chk${can?'':' off'}" data-k="${k}" aria-label="Marcar ${b.title}" aria-pressed="${done}" ${can?'':'tabindex="-1"'}>${done?'✓':''}</button></li>`;
+  }).join('');
+  const lv=list.querySelector('.live');if(lv&&!scrolled){scrolled=true;lv.scrollIntoView({block:'center',behavior:'smooth'})}
+}
+function renderNow(){
+  const n=new Date(),m=n.getHours()*60+n.getMinutes(),bs=days[todayIdx()].b;
+  $('clock').textContent=fmt(m);
+  const b=bs.find(x=>{const s=toMin(x.t);return m>=s&&m<s+x.dur}),nx=bs.find(x=>toMin(x.t)>m);
+  $('nowtxt').textContent=b?b.title:(nx?'Livre':'Descanso');
+  $('nowsub').textContent=b?'até '+fmt(toMin(b.t)+b.dur):(nx?'':'Dormir até 0h');
+  $('nexttxt').textContent=nx?'Depois: '+nx.title+' '+nx.t:'Amanhã 6:30';
+  $('progbar').style.width=b?Math.round((m-toMin(b.t))/b.dur*100)+'%':'0%';
+  $('date').textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const h=n.getHours();$('greet').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+', Eduardo';
+}
+tabs.addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;sel=+t.dataset.i;renderTabs();renderDay()});
+list.addEventListener('click',e=>{const c=e.target.closest('.chk');if(!c||c.classList.contains('off'))return;const k=c.dataset.k;if(st[k])delete st[k];else st[k]=1;save();renderDay()});
+$('reset').addEventListener('click',()=>{st={};save();renderDay()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderTabs();renderDay();renderNow()}});
+renderTabs();renderDay();renderNow();
+setInterval(()=>{renderNow();renderDay()},60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
