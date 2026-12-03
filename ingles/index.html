@@ -63,11 +63,13 @@ input{font:16px Nunito,sans-serif;min-height:46px;border-radius:12px;border:1px 
   </section>
 
   <section class="card" id="c-shadow">
-    <span class="tag">Shadowing</span>
-    <h2>Ouça e repita em voz alta</h2>
-    <p class="hint">Pegue 1 minuto de um vídeo, ouça uma frase, pause e repita copiando o ritmo. Volte e repita até sair natural. Sugestão de hoje: <b id="shsug"></b></p>
-    <ul class="links" id="links"></ul>
-    <form class="row" id="addlink"><input id="url" type="url" placeholder="Cole um link de vídeo ou podcast" aria-label="Link"><button class="pri">Salvar</button></form>
+    <span class="tag" id="shtag">Shadowing</span>
+    <h2>Ouça e repita junto</h2>
+    <p class="hint">Toque em Ouvir, repita em voz alta copiando o ritmo e a entonação. Depois grave e compare.</p>
+    <p class="prompt" id="shtxt"></p>
+    <p class="hint" id="shpt"></p>
+    <div class="row"><button class="pri" id="ouvir">Ouvir</button><button id="lento">Devagar</button><button id="shrec">Gravar</button><button id="shnext">Próxima</button></div>
+    <audio id="shaud" controls hidden></audio>
   </section>
 
   <section class="card" id="c-frases">
@@ -99,7 +101,7 @@ const MIN=[30,30,25,30,30,30,30];
 const HORA=['8:15','8:15','8:35','8:15','8:15','8:30','10:00'];
 const DIAS=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
 const PARTS=[['c-shadow','Shadowing'],['c-frases','Frases'],['c-fala','Fala']];
-const SUG=['um lance comentado de jogo da NBA ou da Champions','um review de jogo no YouTube','um vídeo de tecnologia (lançamento de celular ou IA)','um trecho de jornal em inglês (BBC, CNN, Reuters)','um vlog do dia a dia de um americano','um podcast de esportes','um trailer de jogo com dublagem'];
+const SUG_OLD=['um lance comentado de jogo da NBA ou da Champions','um review de jogo no YouTube','um vídeo de tecnologia (lançamento de celular ou IA)','um trecho de jornal em inglês (BBC, CNN, Reuters)','um vlog do dia a dia de um americano','um podcast de esportes','um trailer de jogo com dublagem'];
 const TEMAS=[
 ['Esportes','Who is the best athlete right now in your favorite sport? Why?','Use: in my opinion, the thing is, on top of that'],
 ['Esportes','Describe the last game you watched. What happened?','Conte em ordem: first, then, in the end'],
@@ -151,7 +153,6 @@ const now=new Date(),di=(now.getDay()+6)%7,dkey=now.toLocaleDateString('pt-BR');
 const seed=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
 const total=MIN[di]*60,per=[Math.floor(MIN[di]/3),Math.floor(MIN[di]/3)];per.push(MIN[di]-per[0]-per[1]);
 $('today').textContent=DIAS[di]+', '+HORA[di]+' · '+MIN[di]+' min';
-$('shsug').textContent=SUG[seed%SUG.length];
 let part=0,left=per[0]*60,run=false,tick=null;
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function steps(){
@@ -173,11 +174,40 @@ $('go').onclick=()=>{
 };
 $('skip').onclick=()=>{if(!S.done[dkey])next()};
 
-function links(){
-  $('links').innerHTML=S.links.length?S.links.map((u,i)=>{const e=u.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');return `<li><a href="${e}" target="_blank" rel="noopener">${e}</a><button class="x" data-i="${i}">Tirar</button></li>`}).join(''):'<li class="mute">Salve aqui os vídeos e podcasts que você curte.</li>';
+
+const SH=[
+['Esportes','He scored in the last minute and the whole stadium went crazy.','Ele marcou no último minuto e o estádio inteiro foi à loucura.'],
+['Esportes','I think they played really well, but the referee made some bad calls.','Acho que jogaram muito bem, mas o juiz errou em alguns lances.'],
+['Esportes','If they win tonight, they are going straight to the final.','Se ganharem hoje, vão direto pra final.'],
+['Esportes','Honestly, I did not expect that team to make it this far.','Sinceramente, eu não esperava que esse time chegasse tão longe.'],
+['Jogos','I have been playing this game for hours and I still cannot beat the boss.','Estou jogando há horas e ainda não consigo derrotar o chefão.'],
+['Jogos','The story is amazing, but the controls take some time to get used to.','A história é incrível, mas os controles levam um tempo pra acostumar.'],
+['Jogos','Do you want to play a match later tonight?','Quer jogar uma partida mais tarde?'],
+['Jogos','We lost because nobody was talking to each other.','Perdemos porque ninguém estava se comunicando.'],
+['Tecnologia','I use AI almost every day to speed up my work.','Uso IA quase todo dia pra acelerar meu trabalho.'],
+['Tecnologia','The new phone looks nice, but it is way too expensive.','O celular novo é bonito, mas é caro demais.'],
+['Tecnologia','My laptop keeps freezing, so I think I need a new one.','Meu notebook fica travando, acho que preciso de um novo.'],
+['Tecnologia','It is crazy how fast technology is changing these days.','É loucura como a tecnologia está mudando rápido hoje em dia.'],
+['Dia a dia','I usually wake up early, work out, and then grab a quick breakfast.','Costumo acordar cedo, treinar e tomar um café rápido.'],
+['Dia a dia','Sorry, I am running a little late. I will be there in ten minutes.','Desculpa, estou um pouco atrasado. Chego em dez minutos.'],
+['Dia a dia','We went out for dinner and ended up staying until midnight.','Saímos pra jantar e acabamos ficando até meia-noite.'],
+['Dia a dia','I have been trying to sleep earlier, but it is harder than I thought.','Tenho tentado dormir mais cedo, mas é mais difícil do que pensei.'],
+['Dia a dia','Could you give me a hand with this? It will only take a minute.','Pode me dar uma ajuda com isso? É só um minutinho.'],
+['Dia a dia','It was raining all day, so we just stayed home and watched a movie.','Choveu o dia todo, então ficamos em casa vendo um filme.'],
+['Notícias','According to the news, prices are going up again this month.','Segundo o jornal, os preços vão subir de novo este mês.'],
+['Notícias','I read an article saying that more companies are hiring remote workers.','Li uma matéria dizendo que mais empresas estão contratando remoto.'],
+['Notícias','The government announced new rules, but people are still confused about them.','O governo anunciou regras novas, mas o pessoal ainda está confuso.'],
+['Notícias','Did you hear what happened? It is all over the internet.','Você viu o que aconteceu? Está em todo lugar na internet.']
+];
+let si=seed%SH.length;
+function shadow(){const t=SH[si];$('shtag').textContent='Shadowing · '+t[0];$('shtxt').textContent=t[1];$('shpt').textContent=t[2];$('shaud').hidden=true}
+function speak(rate){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SH[si][1]);u.lang='en-US';u.rate=rate;
+  const v=speechSynthesis.getVoices().find(x=>/en[-_]US/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+  catch(e){$('shpt').textContent='Seu navegador não conseguiu tocar o áudio.'}
 }
-$('addlink').onsubmit=e=>{e.preventDefault();const u=$('url').value.trim();if(/^https?:\/\//.test(u)){S.links.unshift(u);save();$('url').value='';links()}};
-$('links').onclick=e=>{const b=e.target.closest('.x');if(b){S.links.splice(+b.dataset.i,1);save();links()}};
+$('ouvir').onclick=()=>speak(.95);$('lento').onclick=()=>speak(.7);
+$('shnext').onclick=()=>{si=(si+1)%SH.length;shadow()};
 
 let cur=0;
 function pick(){
@@ -207,7 +237,15 @@ $('recb').onclick=async()=>{
   }catch(e){$('fajuda').textContent='Não consegui usar o microfone. Libere o acesso nas configurações do navegador.'}
 };
 
-steps();links();pick();tema();
+
+function recorder(btn,aud,label){let m=null,c=[];btn.onclick=async()=>{
+  if(m&&m.state==='recording'){m.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});m=new MediaRecorder(st);c=[];
+  m.ondataavailable=e=>c.push(e.data);
+  m.onstop=()=>{st.getTracks().forEach(t=>t.stop());aud.src=URL.createObjectURL(new Blob(c,{type:m.mimeType}));aud.hidden=false;btn.textContent=label;btn.classList.remove('rec')};
+  m.start();btn.textContent='Parar';btn.classList.add('rec')}catch(e){btn.textContent='Sem microfone'}}}
+recorder($('shrec'),$('shaud'),'Gravar de novo');
+steps();pick();tema();shadow();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
 }
 </script>
