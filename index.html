@@ -136,7 +136,7 @@ function renderDay(){
   $('dname').textContent=d.n;$('dnote').textContent=d.note;
   list.innerHTML=d.b.map((b,j)=>{
     const s=toMin(b.t),e=s+b.dur,k=sel+'-'+j,done=!!st[k],live=sel===ti&&m>=s&&m<e,can=b.tag!=='fixo';
-    return `<li class="blk ${b.tag==='fixo'?'fixo':''}${live?' live':''}${done?' done':''}"><div class="t">${b.t}<span>até ${fmt(e)}</span></div><div><h3>${b.title}</h3><p>${b.desc}</p></div><button class="chk${can?'':' off'}" data-k="${k}" aria-label="Marcar ${b.title}" aria-pressed="${done}" ${can?'':'tabindex="-1"'}>${done?'✓':''}</button></li>`;
+    return `<li class="blk ${b.tag==='fixo'?'fixo':''}${live?' live':''}${done?' done':''}"><div class="t">${b.t}<span>até ${fmt(e)}</span></div><div><h3>${b.tag==='ingles'?`<a href="ingles/" style="color:inherit">${b.title} →</a>`:b.title}</h3><p>${b.desc}</p></div><button class="chk${can?'':' off'}" data-k="${k}" aria-label="Marcar ${b.title}" aria-pressed="${done}" ${can?'':'tabindex="-1"'}>${done?'✓':''}</button></li>`;
   }).join('');
   const lv=list.querySelector('.live');if(lv&&!scrolled){scrolled=true;lv.scrollIntoView({block:'center',behavior:'smooth'})}
 }

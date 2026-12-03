@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inglês">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Inglês</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#17110d);--ink:light-dark(#2b1a10,#fbefe6);--sun:#ff6b1a;
+--card:light-dark(#fff,#221913);--line:light-dark(#f3e4d8,#3a2a1f);--mute:light-dark(#8a7464,#b8a393);--soft:light-dark(#fff0e4,#2e1f15)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.hi{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{font-weight:800;font-size:30px;margin:0;letter-spacing:-.01em}
+.mute{color:var(--mute);font-size:14px}
+a{color:var(--sun)}
+.hero{background:linear-gradient(135deg,#ff8a3d,#ff6b1a);color:#fff;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 12px 30px -14px rgba(255,107,26,.7)}
+.hero .lbl{font-size:13px;font-weight:700;opacity:.85}
+.big{font-weight:800;font-size:clamp(44px,13vw,64px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.st{background:rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700}
+.st b{display:block;font-size:17px}
+.st.on{background:#fff;color:var(--sun)}.st.ok{opacity:.6;text-decoration:line-through}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+button{font:800 15px Nunito,sans-serif;min-height:46px;border-radius:12px;padding:0 16px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.hero button{background:#fff;color:var(--sun);border:0}.hero button.gh{background:rgba(255,255,255,.2);color:#fff}
+button.pri{background:var(--sun);color:#fff;border-color:var(--sun)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb46b;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h2{margin:0 0 4px;font-size:20px;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;color:var(--sun);background:var(--soft);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.prompt{font-size:20px;font-weight:700;line-height:1.3;margin:6px 0}
+.hint{font-size:14px;color:var(--mute)}
+.fc{min-height:120px;display:grid;place-items:center;text-align:center;background:var(--soft);border-radius:14px;padding:18px;margin:10px 0;cursor:pointer}
+.fc .pt{font-size:19px;font-weight:700}.fc .en{font-size:21px;font-weight:800;color:var(--sun);margin-top:8px}
+audio{width:100%;margin-top:10px}
+.rec{background:#e5302a;color:#fff;border-color:#e5302a}
+ul.links{list-style:none;padding:0;margin:10px 0 0}ul.links li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+ul.links a{overflow-wrap:anywhere}
+input{font:16px Nunito,sans-serif;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1}
+.x{min-height:36px;padding:0 10px;font-size:13px}
+.done{text-align:center}
+.back{display:inline-block;margin-top:8px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="hi"><h1>Inglês</h1><span class="mute" id="today"></span></div>
+  <section class="hero">
+    <div class="lbl" id="seslbl">Sessão de hoje</div>
+    <div class="big" id="timer">30:00</div>
+    <div class="steps" id="steps"></div>
+    <div class="row"><button id="go">Começar</button><button class="gh" id="skip">Próxima parte</button></div>
+  </section>
+
+  <section class="card" id="c-shadow">
+    <span class="tag">Shadowing</span>
+    <h2>Ouça e repita em voz alta</h2>
+    <p class="hint">Pegue 1 minuto de um vídeo, ouça uma frase, pause e repita copiando o ritmo. Volte e repita até sair natural. Sugestão de hoje: <b id="shsug"></b></p>
+    <ul class="links" id="links"></ul>
+    <form class="row" id="addlink"><input id="url" type="url" placeholder="Cole um link de vídeo ou podcast" aria-label="Link"><button class="pri">Salvar</button></form>
+  </section>
+
+  <section class="card" id="c-frases">
+    <span class="tag">Frases</span>
+    <h2>Banco de frases</h2>
+    <p class="hint">Leia em português, fale em inglês em voz alta, toque para conferir.</p>
+    <div class="fc" id="fc" role="button" tabindex="0"><div><div class="pt" id="fpt"></div><div class="en" id="fen" hidden></div></div></div>
+    <div class="row"><button id="errei">Errei</button><button class="pri" id="acertei">Acertei</button></div>
+    <p class="mute" id="fcount"></p>
+  </section>
+
+  <section class="card" id="c-fala">
+    <span class="tag" id="ftag">Fala</span>
+    <h2>Fale por 1 a 2 minutos</h2>
+    <p class="prompt" id="ftema"></p>
+    <p class="hint" id="fajuda"></p>
+    <div class="row"><button class="pri" id="recb">Gravar</button><button id="novo">Outro tema</button></div>
+    <audio id="aud" controls hidden></audio>
+    <p class="hint">Ouça sua gravação. Anote o que travou e traga pra corrigir comigo.</p>
+  </section>
+
+  <a class="back" href="../">← Voltar para a rotina</a>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* minutos de inglês por dia, igual ao app Rotina (0=seg ... 6=dom) */
+const MIN=[30,30,25,30,30,30,30];
+const HORA=['8:15','8:15','8:35','8:15','8:15','8:30','10:00'];
+const DIAS=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
+const PARTS=[['c-shadow','Shadowing'],['c-frases','Frases'],['c-fala','Fala']];
+const SUG=['um lance comentado de jogo da NBA ou da Champions','um review de jogo no YouTube','um vídeo de tecnologia (lançamento de celular ou IA)','um trecho de jornal em inglês (BBC, CNN, Reuters)','um vlog do dia a dia de um americano','um podcast de esportes','um trailer de jogo com dublagem'];
+const TEMAS=[
+['Esportes','Who is the best athlete right now in your favorite sport? Why?','Use: in my opinion, the thing is, on top of that'],
+['Esportes','Describe the last game you watched. What happened?','Conte em ordem: first, then, in the end'],
+['Esportes','Should Brazil change how it develops young football players?','Dê sua opinião e um exemplo'],
+['Esportes','What sport would you like to learn and why?','Use: I have always wanted to'],
+['Jogos','What game are you playing these days? Explain how it works.','Explique como se a pessoa nunca tivesse jogado'],
+['Jogos','What was the best game of your childhood?','Use: back then, I used to'],
+['Jogos','Are video games good or bad for people? Defend your view.','Dê dois argumentos'],
+['Jogos','Describe a moment in a game when you got really angry or happy.','Use passado: was, got, felt'],
+['Tecnologia','How do you use AI in your work and personal life?','Dê exemplos concretos'],
+['Tecnologia','Which app could you not live without? Why?','Use: I rely on it to'],
+['Tecnologia','Will AI take people\'s jobs? What do you think?','Use: on the one hand, on the other hand'],
+['Tecnologia','Explain to a friend what you do at work, in simple words.','Sem termos técnicos'],
+['Dia a dia','Describe your morning routine in detail.','Use presente: I wake up, I usually'],
+['Dia a dia','What did you do last weekend?','Use passado'],
+['Dia a dia','Talk about your neighborhood. What do you like and dislike?','Use: there is, there are'],
+['Dia a dia','What is your favorite food and how do you make it?','Explique o passo a passo'],
+['Dia a dia','Tell a funny or strange thing that happened to you recently.','Conte como história'],
+['Dia a dia','What are your plans for next month?','Use: I\'m going to, I\'m planning to'],
+['Dia a dia','Describe your best trip so far.','Onde, com quem, o que fez'],
+['Dia a dia','What would you do if you won a lot of money?','Use: I would, if I had'],
+['Notícias','Pick one news story from today and explain it.','O que aconteceu, por que importa'],
+['Notícias','What is a problem in your city right now? How could it be solved?','Use: should, could'],
+['Notícias','Summarize a news story about technology you saw this week.','Em 4 ou 5 frases'],
+['Notícias','What news story surprised you lately? Why?','Use: I was surprised that'],
+['Notícias','Explain a sports news story of this week.','Quem, o que, resultado']
+];
+const FRASES=[
+['Na verdade','Actually'],['Acontece que...','It turns out that...'],['Não é à toa','No wonder'],['Estou prestes a sair','I\'m about to leave'],
+['Faz sentido','That makes sense'],['Depende','It depends'],['Pelo jeito...','It looks like...'],['Tanto faz pra mim','I don\'t mind / Either is fine'],
+['Estou morrendo de fome','I\'m starving'],['Deixa eu pensar','Let me think'],['Como se diz isso em inglês?','How do you say this in English?'],['Eu quis dizer que...','What I meant was...'],
+['Pode repetir, por favor?','Could you say that again, please?'],['Não faço ideia','I have no idea'],['Valeu a pena','It was worth it'],['Fiquei sabendo que...','I heard that...'],
+['Estou de boa','I\'m good / I\'m fine'],['Que pena','That\'s a shame'],['De qualquer forma','Anyway'],['Pra ser sincero','To be honest'],
+['Estou cansado disso','I\'m tired of it'],['Já estou acostumado','I\'m used to it'],['Não vejo a hora','I can\'t wait'],['Me avisa','Let me know'],
+['Fica tranquilo','Don\'t worry about it'],['Acabei de chegar','I just got here'],['Eu costumava jogar muito','I used to play a lot'],['Desisti','I gave up'],
+['Vamos ver no que dá','Let\'s see how it goes'],['Foi por pouco','That was close'],['O jogo virou','The game turned around'],['Ele marcou no fim','He scored at the last minute'],
+['Que jogão!','What a game!'],['O time está mal','The team is struggling'],['Estou viciado nesse jogo','I\'m hooked on this game'],['Passei de fase','I beat the level'],
+['O jogo travou','The game froze'],['Meu celular está sem bateria','My phone is dead'],['Vou dar uma olhada','I\'ll take a look'],['Isso está em alta','That\'s trending'],
+['A IA está mudando tudo','AI is changing everything'],['Estou atrasado','I\'m running late'],['Vou dar um pulo no mercado','I\'m going to stop by the store'],['Bora!','Let\'s go!'],
+['Choveu o dia todo','It rained all day'],['Saiu na notícia que...','It was on the news that...'],['Segundo o jornal...','According to the news...'],['O preço subiu muito','Prices went up a lot'],
+['Na minha opinião','In my opinion'],['Concordo em partes','I partly agree'],['Não tenho certeza','I\'m not sure'],['Faz tempo que não...','It\'s been a while since I...'],
+['Estou pensando em...','I\'m thinking about...'],['Ainda não decidi','I haven\'t decided yet'],['Isso me lembra...','That reminds me of...'],['Por falar nisso','Speaking of which'],
+['Mais ou menos','Kind of / Sort of'],['Que bom ouvir isso','Glad to hear that'],['Até mais','See you later / Talk to you later'],['Foi mal','My bad']
+];
+const KEY='ingles-v1';let S={box:{},links:[],done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const now=new Date(),di=(now.getDay()+6)%7,dkey=now.toLocaleDateString('pt-BR');
+const seed=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+const total=MIN[di]*60,per=[Math.floor(MIN[di]/3),Math.floor(MIN[di]/3)];per.push(MIN[di]-per[0]-per[1]);
+$('today').textContent=DIAS[di]+', '+HORA[di]+' · '+MIN[di]+' min';
+$('shsug').textContent=SUG[seed%SUG.length];
+let part=0,left=per[0]*60,run=false,tick=null;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function steps(){
+  $('steps').innerHTML=PARTS.map((p,i)=>`<div class="st${i===part&&!S.done[dkey]?' on':''}${i<part||S.done[dkey]?' ok':''}">${p[1]}<b>${per[i]} min</b></div>`).join('');
+  $('timer').textContent=S.done[dkey]?'Feito':fmt(left);
+  $('seslbl').textContent=S.done[dkey]?'Sessão de hoje concluída':'Agora: '+PARTS[part][1];
+  $('go').textContent=S.done[dkey]?'Fazer de novo':run?'Pausar':(left<per[part]*60?'Continuar':'Começar');
+}
+function next(){
+  if(part<2){part++;left=per[part]*60;document.getElementById(PARTS[part][0]).scrollIntoView({behavior:'smooth',block:'start'});try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+  else{S.done[dkey]=1;save();run=false;clearInterval(tick)}
+  steps();
+}
+$('go').onclick=()=>{
+  if(S.done[dkey]){delete S.done[dkey];save();part=0;left=per[0]*60}
+  run=!run;clearInterval(tick);
+  if(run){document.getElementById(PARTS[part][0]).scrollIntoView({behavior:'smooth',block:'start'});tick=setInterval(()=>{left--;if(left<=0)next();else steps()},1000)}
+  steps();
+};
+$('skip').onclick=()=>{if(!S.done[dkey])next()};
+
+function links(){
+  $('links').innerHTML=S.links.length?S.links.map((u,i)=>{const e=u.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');return `<li><a href="${e}" target="_blank" rel="noopener">${e}</a><button class="x" data-i="${i}">Tirar</button></li>`}).join(''):'<li class="mute">Salve aqui os vídeos e podcasts que você curte.</li>';
+}
+$('addlink').onsubmit=e=>{e.preventDefault();const u=$('url').value.trim();if(/^https?:\/\//.test(u)){S.links.unshift(u);save();$('url').value='';links()}};
+$('links').onclick=e=>{const b=e.target.closest('.x');if(b){S.links.splice(+b.dataset.i,1);save();links()}};
+
+let cur=0;
+function pick(){
+  const w=FRASES.map((f,i)=>({i,b:S.box[i]||0,r:Math.random()}));
+  w.sort((a,b)=>a.b-b.b||a.r-b.r);cur=w[0].i;
+  $('fpt').textContent=FRASES[cur][0];$('fen').textContent=FRASES[cur][1];$('fen').hidden=true;
+  const dom=FRASES.filter((f,i)=>(S.box[i]||0)>=3).length;
+  $('fcount').textContent=dom+' de '+FRASES.length+' frases dominadas';
+}
+const flip=()=>{$('fen').hidden=!$('fen').hidden};
+$('fc').onclick=flip;$('fc').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+$('acertei').onclick=()=>{S.box[cur]=(S.box[cur]||0)+1;save();pick()};
+$('errei').onclick=()=>{S.box[cur]=0;save();pick()};
+
+let ti=seed%TEMAS.length;
+function tema(){const t=TEMAS[ti];$('ftag').textContent='Fala · '+t[0];$('ftema').textContent=t[1];$('fajuda').textContent='Dica: '+t[2]}
+$('novo').onclick=()=>{ti=(ti+1)%TEMAS.length;tema()};
+let mr=null,chunks=[];
+$('recb').onclick=async()=>{
+  if(mr&&mr.state==='recording'){mr.stop();return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    mr=new MediaRecorder(st);chunks=[];
+    mr.ondataavailable=e=>chunks.push(e.data);
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const a=$('aud');a.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));a.hidden=false;$('recb').textContent='Gravar de novo';$('recb').classList.remove('rec')};
+    mr.start();$('recb').textContent='Parar';$('recb').classList.add('rec');
+  }catch(e){$('fajuda').textContent='Não consegui usar o microfone. Libere o acesso nas configurações do navegador.'}
+};
+
+steps();links();pick();tema();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
