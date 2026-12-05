@@ -77,7 +77,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border
   <h2>Monster Zero (branco)</h2>
   <div class="box">
     <ul>
-      <li><b>Pode, dia sim, dia não.</b> Tem quase zero caloria, então não atrapalha o emagrecimento.</li>
+      <li><b>Segunda, quarta e quinta, e sábado se quiser.</b> Tem quase zero caloria, então não atrapalha o emagrecimento.</li>
       <li>Uma lata tem ~160 mg de cafeína. Nos dias de Monster, troque o café da tarde por ele, ou tome no máximo 1 café a mais. O limite seguro é ~400 mg por dia.</li>
       <li><b>Tome até as 16h.</b> Depois disso, ele atrapalha o sono, e sono ruim aumenta a fome e trava o resultado.</li>
       <li>Ótimo como pré-treino, 30–40 min antes da academia.</li>
@@ -122,7 +122,7 @@ const MEALS=[
  ["07:30","Café da manhã","3 ovos mexidos + 2 fatias de pão de forma + café sem açúcar (ou pouco)."],
  ["12:30","Almoço","150 g de frango desfiado + 4 col. de arroz + 1 concha de feijão + legumes à vontade."],
  ["16:00","Lanche","1 banana + 3 col. de aveia + 1 copo de leite. Dia de Monster: tome agora."],
- ["19:30","Jantar","150 g de sassami grelhado (ou sardinha) + 1 batata média ou 3 col. de arroz + salada."],
+ ["19:30","Jantar · última refeição","150 g de sassami grelhado (ou sardinha) + 1 batata média ou 3 col. de arroz + salada. Pode ser até 21h. Se bater fome depois, 1 iogurte natural ou 2 ovos cozidos."],
  ["—","Creatina + água","3–5 g de creatina (quando comprar) e ~3 L de água no dia."]
 ];
 const SHOP=[["Ovos, 2 bandejas de 30","R$ 45"],["Frango, +3 kg","R$ 55"],["Feijão, 2 kg","R$ 16"],["Sardinha/atum, 6 latas","R$ 35"],["Leite, 6 L","R$ 30"],["Aveia, 1 kg","R$ 12"],["Banana","R$ 30"],["Batata/mandioca, 3 kg","R$ 15"],["Legumes e tempero","R$ 45"],["Creatina 300 g (com a sobra)","R$ 60–90"]];
@@ -130,18 +130,17 @@ const K="dieta-ed";let st={};try{st=JSON.parse(localStorage.getItem(K)||"{}")}ca
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 const pad=n=>String(n).padStart(2,"0");
 const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const base=new Date(2026,11,5);
 let cur=new Date();cur.setHours(12,0,0,0);
-const isMonster=d=>{const diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-base)/864e5);return ((diff%2)+2)%2===0};
+const isMonster=d=>[1,3,4].includes(d.getDay());const optMonster=d=>d.getDay()===6;
 const wkFree=d=>{const s=new Date(d);const wd=(s.getDay()+6)%7;s.setDate(s.getDate()-wd);let c=0;for(let i=0;i<7;i++){const x=new Date(s);x.setDate(s.getDate()+i);if(st["free-"+key(x)])c++}return c};
 function render(){
   const k=key(cur),day=st[k]||[],mon=isMonster(cur),free=!!st["free-"+k];
   document.getElementById("dlabel").textContent=cur.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
-  document.getElementById("badges").innerHTML=(mon?'<span class="bd m">Dia de Monster</span>':'<span class="bd">Sem Monster hoje</span>')+(free?'<span class="bd">Refeição livre</span>':'');
+  document.getElementById("badges").innerHTML=(mon?'<span class="bd m">Dia de Monster</span>':optMonster(cur)?'<span class="bd m">Monster opcional</span>':'<span class="bd">Sem Monster hoje</span>')+(free?'<span class="bd">Refeição livre</span>':'');
   document.getElementById("meals").innerHTML=MEALS.map((m,i)=>`<li class="meal${day[i]?" done":""}"><div class="t">${m[0]}</div><div><h3>${m[1]}</h3><p>${m[2]}</p></div><button class="chk" data-i="${i}" aria-pressed="${!!day[i]}" aria-label="Marcar ${m[1]}">${day[i]?"✓":""}</button></li>`).join("");
   document.getElementById("pct").textContent=day.filter(Boolean).length+"/"+MEALS.length;
   const f=wkFree(cur);document.getElementById("sem").textContent="Livres na semana: "+f+"/2"+(f>2?" (passou!)":"");
-  document.getElementById("mon").textContent=mon?"Monster: hoje ✓":"Monster: amanhã";
+  document.getElementById("mon").textContent=mon?"Monster: hoje":optMonster(cur)?"Monster: opcional hoje":"Monster: seg, qua, qui (sáb opcional)";
   const fb=document.getElementById("freeBtn");fb.textContent=free?"Desmarcar livre":"Marcar livre";
   document.getElementById("shop").innerHTML=SHOP.map((s,i)=>`<tr data-s="${i}" style="cursor:pointer;${st["shop"+i]?"text-decoration:line-through;opacity:.5":""}"><td>${s[0]}</td><td>${s[1]}</td></tr>`).join("");
 }
