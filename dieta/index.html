@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dieta">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Dieta</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf6,#17110d);--ink:light-dark(#2b1a10,#fbefe6);--sun:#ff6b1a;--ok:light-dark(#1f8a5b,#4fd197);
+--card:light-dark(#fff,#221913);--line:light-dark(#f3e4d8,#3a2a1f);--mute:light-dark(#8a7464,#b8a393);--soft:light-dark(#fff0e4,#2e1f15)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-weight:800;font-size:30px;margin:0}
+h2{font-weight:800;font-size:22px;margin:26px 0 10px}
+.mute{color:var(--mute);font-size:14px}
+a{color:var(--sun)}
+.hero{background:linear-gradient(135deg,#ff6b1a,#ff9a4d);color:#fff;border-radius:20px;padding:18px;margin:14px 0}
+.hero b{font-size:40px;font-weight:800;line-height:1}
+.hero .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-weight:700}
+.nav{display:flex;align-items:center;gap:8px;margin:6px 0 4px}
+.nav button,.pill{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Nunito;padding:0 14px;cursor:pointer}
+.nav .d{flex:1;text-align:center;font-weight:800;font-size:18px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.bd{font-size:13px;font-weight:700;padding:4px 10px;border-radius:10px;background:var(--soft)}
+.bd.m{background:#e8f8ef;color:#156b45}
+@media (prefers-color-scheme:dark){.bd.m{background:#143726;color:#7fe0b1}}
+ul.meals{list-style:none;margin:0;padding:0}
+.meal{display:grid;grid-template-columns:62px minmax(0,1fr) 46px;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.meal.done{border-color:var(--ok);opacity:.7}
+.meal .t{font-weight:800;color:var(--sun);font-size:15px}
+.meal h3{margin:0;font-size:17px}
+.meal p{margin:3px 0 0;font-size:15px}
+.chk{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:transparent;color:#fff;font:800 20px Nunito;cursor:pointer}
+.chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.chk:focus-visible,.nav button:focus-visible,.pill:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.box ul{margin:4px 0 0;padding-left:20px}.box li{margin:4px 0}
+.free{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sun)}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Dieta</h1>
+  <div class="mute">~2.000 kcal · ~140 g de proteína por dia · <a href="../">← Rotina</a></div>
+
+  <div class="hero">
+    <b id="pct">0/5</b> refeições hoje
+    <div class="row"><span id="sem">Livres na semana: 0/2</span><span id="mon">Monster: —</span></div>
+  </div>
+
+  <div class="nav">
+    <button id="prev" aria-label="Dia anterior">‹</button>
+    <div class="d" id="dlabel"></div>
+    <button id="next" aria-label="Próximo dia">›</button>
+  </div>
+  <div class="badges" id="badges"></div>
+  <ul class="meals" id="meals"></ul>
+
+  <div class="box free">
+    <div><b>Refeição livre hoje?</b><div class="mute">Besteira com a namorada. Máx. 2 por semana.</div></div>
+    <button class="pill" id="freeBtn">Marcar livre</button>
+  </div>
+
+  <h2>Monster Zero (branco)</h2>
+  <div class="box">
+    <ul>
+      <li><b>Pode, dia sim, dia não.</b> Tem quase zero caloria, então não atrapalha o emagrecimento.</li>
+      <li>Uma lata tem ~160 mg de cafeína. Nos dias de Monster, troque o café da tarde por ele, ou tome no máximo 1 café a mais. O limite seguro é ~400 mg por dia.</li>
+      <li><b>Tome até as 16h.</b> Depois disso, ele atrapalha o sono, e sono ruim aumenta a fome e trava o resultado.</li>
+      <li>Ótimo como pré-treino, 30–40 min antes da academia.</li>
+    </ul>
+  </div>
+
+  <h2>Regras que fazem funcionar</h2>
+  <div class="box">
+    <ul>
+      <li><b>Proteína em toda refeição.</b> Ovo, frango ou sardinha.</li>
+      <li><b>Refeição livre = uma refeição</b>, não o dia todo. Coma até ficar satisfeito, sem culpa, e volte ao plano na próxima.</li>
+      <li>No dia da livre, café e almoço seguem normais. Não precisa passar fome para "compensar".</li>
+      <li><b>Lanches no dia a dia:</b> iogurte, ovo cozido, fruta. Besteira fica para as livres.</li>
+      <li>Legumes e salada à vontade. Água: 3 L por dia.</li>
+      <li><b>Domingo e quarta:</b> cozinhe frango e arroz para 3 dias.</li>
+      <li><b>Creatina:</b> 3–5 g todo dia, a qualquer hora (pode misturar no leite).</li>
+    </ul>
+  </div>
+
+  <h2>Trocas permitidas</h2>
+  <div class="box">
+    <table>
+      <tr><td>150 g de frango</td><td>1 lata de sardinha/atum + 1 ovo</td></tr>
+      <tr><td>4 col. de arroz</td><td>1 batata média ou 2 fatias de pão</td></tr>
+      <tr><td>Banana + aveia + leite</td><td>2 ovos cozidos + 1 fruta</td></tr>
+      <tr><td>Frango desfiado</td><td>Sassami grelhado</td></tr>
+    </table>
+  </div>
+
+  <h2>Compras até o fim do mês</h2>
+  <div class="box">
+    <table id="shop"></table>
+    <p class="mute" style="margin:8px 0 0">Total aprox. R$ 280 de R$ 400. Toque no item para riscar. Compre o frango extra lá pela metade do mês.</p>
+  </div>
+
+  <p class="mute">Se o peso (média da semana) não cair em 3 semanas, reduza 1 colher de arroz no almoço e no jantar.</p>
+</div>
+
+<script>
+{
+const MEALS=[
+ ["07:30","Café da manhã","3 ovos mexidos + 2 fatias de pão de forma + café sem açúcar (ou pouco)."],
+ ["12:30","Almoço","150 g de frango desfiado + 4 col. de arroz + 1 concha de feijão + legumes à vontade."],
+ ["16:00","Lanche","1 banana + 3 col. de aveia + 1 copo de leite. Dia de Monster: tome agora."],
+ ["19:30","Jantar","150 g de sassami grelhado (ou sardinha) + 1 batata média ou 3 col. de arroz + salada."],
+ ["—","Creatina + água","3–5 g de creatina (quando comprar) e ~3 L de água no dia."]
+];
+const SHOP=[["Ovos, 2 bandejas de 30","R$ 45"],["Frango, +3 kg","R$ 55"],["Feijão, 2 kg","R$ 16"],["Sardinha/atum, 6 latas","R$ 35"],["Leite, 6 L","R$ 30"],["Aveia, 1 kg","R$ 12"],["Banana","R$ 30"],["Batata/mandioca, 3 kg","R$ 15"],["Legumes e tempero","R$ 45"],["Creatina 300 g (com a sobra)","R$ 60–90"]];
+const K="dieta-ed";let st={};try{st=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const base=new Date(2026,11,5);
+let cur=new Date();cur.setHours(12,0,0,0);
+const isMonster=d=>{const diff=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-base)/864e5);return ((diff%2)+2)%2===0};
+const wkFree=d=>{const s=new Date(d);const wd=(s.getDay()+6)%7;s.setDate(s.getDate()-wd);let c=0;for(let i=0;i<7;i++){const x=new Date(s);x.setDate(s.getDate()+i);if(st["free-"+key(x)])c++}return c};
+function render(){
+  const k=key(cur),day=st[k]||[],mon=isMonster(cur),free=!!st["free-"+k];
+  document.getElementById("dlabel").textContent=cur.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
+  document.getElementById("badges").innerHTML=(mon?'<span class="bd m">Dia de Monster</span>':'<span class="bd">Sem Monster hoje</span>')+(free?'<span class="bd">Refeição livre</span>':'');
+  document.getElementById("meals").innerHTML=MEALS.map((m,i)=>`<li class="meal${day[i]?" done":""}"><div class="t">${m[0]}</div><div><h3>${m[1]}</h3><p>${m[2]}</p></div><button class="chk" data-i="${i}" aria-pressed="${!!day[i]}" aria-label="Marcar ${m[1]}">${day[i]?"✓":""}</button></li>`).join("");
+  document.getElementById("pct").textContent=day.filter(Boolean).length+"/"+MEALS.length;
+  const f=wkFree(cur);document.getElementById("sem").textContent="Livres na semana: "+f+"/2"+(f>2?" (passou!)":"");
+  document.getElementById("mon").textContent=mon?"Monster: hoje ✓":"Monster: amanhã";
+  const fb=document.getElementById("freeBtn");fb.textContent=free?"Desmarcar livre":"Marcar livre";
+  document.getElementById("shop").innerHTML=SHOP.map((s,i)=>`<tr data-s="${i}" style="cursor:pointer;${st["shop"+i]?"text-decoration:line-through;opacity:.5":""}"><td>${s[0]}</td><td>${s[1]}</td></tr>`).join("");
+}
+document.getElementById("meals").addEventListener("click",e=>{const b=e.target.closest(".chk");if(!b)return;const k=key(cur);st[k]=st[k]||[];st[k][+b.dataset.i]=!st[k][+b.dataset.i];save();render()});
+document.getElementById("freeBtn").addEventListener("click",()=>{const k="free-"+key(cur);st[k]=!st[k];save();render()});
+document.getElementById("shop").addEventListener("click",e=>{const r=e.target.closest("tr");if(!r)return;const k="shop"+r.dataset.s;st[k]=!st[k];save();render()});
+document.getElementById("prev").addEventListener("click",()=>{cur.setDate(cur.getDate()-1);render()});
+document.getElementById("next").addEventListener("click",()=>{cur.setDate(cur.getDate()+1);render()});
+render();
+}
+</script>
+</body>
+</html>
